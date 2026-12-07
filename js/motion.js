@@ -83,7 +83,7 @@
         if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         if (link.target === '_blank' || link.hasAttribute('download')) return;
         const url = new URL(link.href, location.href);
-        if (url.origin !== location.origin || /admin\.html$/.test(url.pathname)) return;
+        if (url.origin !== location.origin) return;
         if (url.pathname === location.pathname) return; // ancre interne : Lenis s'en charge
         e.preventDefault();
         try { sessionStorage.setItem('wm-curtain', '1'); } catch (err) { /* sans rideau à l'arrivée */ }

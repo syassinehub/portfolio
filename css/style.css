@@ -3,6 +3,36 @@
    Palette : forêt, eau, sable. Typo : Fraunces + Inter.
    ========================================================== */
 
+/* Polices auto-hébergées (variables, sous-ensembles latin + latin-ext ; voir assets/fonts/README.txt) */
+@font-face {
+    font-family: 'Fraunces';
+    font-weight: 400 600;
+    font-display: swap;
+    src: url(../assets/fonts/fraunces-latin.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Fraunces';
+    font-weight: 400 600;
+    font-display: swap;
+    src: url(../assets/fonts/fraunces-latin-ext.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Inter';
+    font-weight: 400 600;
+    font-display: swap;
+    src: url(../assets/fonts/inter-latin.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Inter';
+    font-weight: 400 600;
+    font-display: swap;
+    src: url(../assets/fonts/inter-latin-ext.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
     --ink: #13221c;
     --ink-soft: #3c4b44;
@@ -16,7 +46,6 @@
     --sand: #f7f3ec;
     --paper: #fffdf9;
     --line: #e6dfd3;
-    --danger: #b3412e;
 
     --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
     --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -442,6 +471,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
     background: rgba(159, 211, 184, .28);
     border-radius: 999px;
 }
+.chips a { color: inherit; text-decoration: none; }
+.chips a:hover { text-decoration: underline; }
 
 /* ---------- Publications ---------- */
 
@@ -558,7 +589,7 @@ body.globe-open { overflow: hidden; }
 }
 .globe:active { cursor: grabbing; }
 .globe-fallback {
-    background: url('https://cdn.jsdelivr.net/npm/three-globe@2/example/img/earth-blue-marble.jpg') center / cover;
+    background: url('../assets/earth-blue-marble.jpg') center / cover;
     border-radius: 50%;
     width: min(100%, 420px);
     aspect-ratio: 1;
@@ -765,6 +796,7 @@ a.collab:hover .arrow { opacity: 1; }
 }
 .teach:not(:has(img)) { grid-template-columns: 1fr; }
 .teach img { width: 100%; height: 100%; min-height: 160px; object-fit: cover; }
+.teach:not(:has(img)) { grid-template-columns: 1fr; }
 .teach-body { padding: 28px; }
 .teach-meta { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--moss); font-weight: 500; }
 .teach h2 { margin: 8px 0 10px; font-family: var(--serif); font-weight: 600; font-size: 22px; }
@@ -952,13 +984,9 @@ a.collab:hover .arrow { opacity: 1; }
     font-size: 13px;
     color: rgba(255, 255, 255, .5);
 }
-.admin-link { color: inherit; text-decoration: none; }
-.admin-link:hover { color: #fff; }
-
 /* ---------- États ---------- */
 
 .state { padding: 24px 0; color: var(--muted); }
-.state-error { color: var(--danger); }
 
 .skeleton {
     height: 96px;

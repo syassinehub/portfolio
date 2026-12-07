@@ -2,10 +2,68 @@
 // SITE PUBLIC
 // ============================================
 // Chaque page déclare <body data-page="..."> ; seul le rendu correspondant est exécuté.
+// Le contenu vient de js/content.js (objet CONTENT).
 
 const OWNER = /wafa\s+malik|malik,?\s+w(afa|\.)?/i;
 
 const $ = (id) => document.getElementById(id);
+
+// --- Sécurité du rendu --------------------------------------------------
+
+// Échappe une valeur avant insertion dans du HTML
+function esc(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// N'autorise que http(s) et les chemins locaux (et data:image pour les images) — bloque javascript:, etc.
+function safeUrl(value, { image = false } = {}) {
+    const url = String(value ?? '').trim();
+    if (!url) return '';
+    if (image && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(url)) return url;
+    try {
+        const parsed = new URL(url, location.href);
+        return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+    } catch {
+        return '';
+    }
+}
+
+// Convertit un lien YouTube / Vimeo en URL d'intégration sûre
+function toEmbedUrl(value) {
+    const url = safeUrl(value);
+    if (!url) return '';
+    const { hostname, pathname, searchParams } = new URL(url);
+    const host = hostname.replace(/^www\.|^m\./, '');
+    let youtubeId = '';
+    if (host === 'youtu.be') youtubeId = pathname.slice(1);
+    else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+        youtubeId = searchParams.get('v') || (pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/) || [])[1] || '';
+    }
+    if (/^[\w-]{6,20}$/.test(youtubeId)) return `https://www.youtube-nocookie.com/embed/${youtubeId}`;
+    const vimeo = host === 'vimeo.com' || host === 'player.vimeo.com' ? pathname.match(/(\d{5,})/) : null;
+    if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+    return '';
+}
+
+function youtubeThumb(embedUrl) {
+    const id = (embedUrl.match(/youtube-nocookie\.com\/embed\/([\w-]+)/) || [])[1];
+    return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
+}
+
+function initials(name) {
+    return String(name || '')
+        .replace(/^(Dr|Prof|Pr)\.?\s+/i, '')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join('');
+}
 
 // --- Commun à toutes les pages -----------------------------------------
 
@@ -61,9 +119,9 @@ document.addEventListener('error', (e) => {
     }
 }, true);
 
-function renderState(container, message, isError = false) {
+function renderState(container, message) {
     container.removeAttribute('aria-busy');
-    container.innerHTML = `<p class="state${isError ? ' state-error' : ''}">${esc(message)}</p>`;
+    container.innerHTML = `<p class="state">${esc(message)}</p>`;
 }
 
 function plural(n, word) {
@@ -101,15 +159,9 @@ function publicationHtml(pub) {
         </li>`;
 }
 
-async function initPublications() {
+function initPublications() {
     const container = $('publications-list');
-    let items;
-    try {
-        items = await Content.list('publications');
-    } catch (err) {
-        console.error(err);
-        return renderState(container, 'Publications could not be loaded right now.', true);
-    }
+    const items = CONTENT.publications;
 
     const render = () => {
         const query = normalize($('pub-search').value.trim());
@@ -156,14 +208,7 @@ function collaboratorHtml(c, { compact = false } = {}) {
 
 async function initCollaborators() {
     const list = $('collaborators-list');
-    let people;
-    try {
-        people = await Content.list('collaborators');
-    } catch (err) {
-        console.error(err);
-        renderState($('location-list'), 'Globe unavailable.', true);
-        return renderState(list, 'Collaborators could not be loaded right now.', true);
-    }
+    const people = CONTENT.collaborators;
 
     const locations = buildLocations(people);
     const filters = { query: '', country: '', location: null };
@@ -293,19 +338,14 @@ async function initCollaborators() {
 
 // --- Enseignement -------------------------------------------------------
 
-async function initTeaching() {
+function initTeaching() {
     const container = $('teaching-list');
-    let items;
-    try {
-        items = await Content.list('teaching');
-    } catch (err) {
-        console.error(err);
-        return renderState(container, 'Teaching could not be loaded right now.', true);
-    }
+    const items = CONTENT.teaching;
     if (!items.length) return renderState(container, 'No teaching entries yet.');
     container.removeAttribute('aria-busy');
     container.innerHTML = items.map((t) => {
         const image = safeUrl(t.image, { image: true });
+        const link = safeUrl(t.link);
         return `
             <article class="teach reveal">
                 ${image ? `<img src="${esc(image)}" alt="" loading="lazy" decoding="async">` : ''}
@@ -313,6 +353,7 @@ async function initTeaching() {
                     <p class="teach-meta">${[t.institution, t.location].filter(Boolean).map(esc).join(' · ')}</p>
                     <h2>${esc(t.title)}</h2>
                     ${t.description ? `<p>${esc(t.description)}</p>` : ''}
+                    ${link ? `<a class="text-link" href="${esc(link)}" target="_blank" rel="noopener">Learn more ↗</a>` : ''}
                 </div>
             </article>`;
     }).join('');
@@ -321,19 +362,13 @@ async function initTeaching() {
 
 // --- Médiation ----------------------------------------------------------
 
-async function initOutreach() {
+function initOutreach() {
     const container = $('outreach-list');
-    let items;
-    try {
-        items = await Content.list('outreach');
-    } catch (err) {
-        console.error(err);
-        return renderState(container, 'Content could not be loaded right now.', true);
-    }
+    const items = CONTENT.outreach;
     if (!items.length) return renderState(container, 'No content yet.');
     container.removeAttribute('aria-busy');
     container.innerHTML = items.map((item) => {
-        const embed = toEmbedUrl(item.embed_url) || toEmbedUrl(item.link);
+        const embed = toEmbedUrl(item.video) || toEmbedUrl(item.link);
         const thumb = embed ? youtubeThumb(embed) : '';
         const link = safeUrl(item.link);
         const [first, ...rest] = String(item.description || '').trim().split(/\n\s*\n/);

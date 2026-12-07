@@ -1,10 +1,10 @@
 // ============================================
 // GLOBE DES COLLABORATIONS
 // ============================================
-// globe.gl (~1 Mo) n'est chargé que lorsque le globe devient visible.
+// globe.gl (~1,9 Mo, copie locale) n'est chargé que lorsque le globe devient visible.
 
-const GLOBE_SRC = 'https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js';
-const GLOBE_TEXTURE = 'https://cdn.jsdelivr.net/npm/three-globe@2/example/img/earth-blue-marble.jpg';
+const GLOBE_SRC = 'js/vendor/globe.gl.min.js';
+const GLOBE_TEXTURE = 'assets/earth-blue-marble.jpg';
 
 const HOME = { key: 'home', label: 'CIRAD — Montpellier', lat: 43.6108, lng: 3.8767 };
 
